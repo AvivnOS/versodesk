@@ -72,9 +72,14 @@ Double-click `run.bat` (or `run.ps1`), or run:
 python server.py --app
 ```
 
-### Linux / macOS
+### Live Web App (Zero Download)
+Open **[https://avivnos.github.io/versodesk/](https://avivnos.github.io/versodesk/)** directly in any browser, or click **Install** in Chrome/Edge to use it offline as a standalone desktop app.
+
+### macOS (1-Click)
+Double-click `run.command` in Finder (if macOS blocks an unsigned script the first time: right-click -> **Open**).
+
+### Linux / macOS (Terminal)
 ```sh
-chmod +x run.sh
 ./run.sh        # opens in default browser
 ./run.sh --app  # opens as a frameless desktop app window (Chrome/Chromium/Edge/Brave)
 ```
@@ -115,6 +120,7 @@ versodesk/
 ├── sw.js                 # Offline-first service worker
 ├── run.bat / run.ps1     # Windows 1-click launchers
 ├── run.sh                # Linux / macOS launcher
+├── run.command           # macOS Finder 1-click launcher
 ├── assets/
 │   ├── icon.svg          # Vector app icon & favicon
 │   ├── banner.svg        # Repository header banner
