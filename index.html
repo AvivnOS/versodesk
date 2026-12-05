@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VersoDesk — Dual-Pane Writing Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700&family=Frank+Ruhl+Libre:wght@400;500;700&family=Heebo:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;700&family=Rubik:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#111110">
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-cyber" data-layout="centre-rail">
+    <div class="save-led" id="saveLed" title="חיווי שמירה"></div>
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- Top Workspace Bar -->
+    <header class="top-bar" id="topBar">
+        <div class="top-bar-group">
+            <button type="button" class="top-btn" id="btnOpenFile" title="פתח קובץ .md / .txt מהדיסק (Ctrl+O)">פתיחה</button>
+            <button type="button" class="top-btn" id="btnSaveDisk" title="שמור קובץ פעיל לדיסק (Ctrl+Shift+S)">שמירה</button>
+            <span class="file-badge" id="activeFileName">ללא קובץ מקושר</span>
+        </div>
+
+        <div class="top-bar-group mode-segment" role="group" aria-label="מצב עבודה">
+            <button type="button" class="seg-btn" id="btnWritingMode" aria-pressed="true" title="כתיבה נקייה (Markdown)">כתיבה</button>
+            <button type="button" class="seg-btn" id="btnToggleWordMode" aria-pressed="false" title="מצב עיצוב Word">Word</button>
+            <button type="button" class="seg-btn" id="btnTogglePreview" aria-pressed="false" title="תצוגת קריאה (Ctrl+E)">קריאה</button>
+        </div>
+
+        <div class="top-bar-group">
+            <button type="button" class="top-btn" id="btnStashDrawer" title="המגירה — משפטים וקטעים שמורים (Alt+S)">המגירה <span class="badge-count" id="stashCount">0</span></button>
+            <button type="button" class="top-btn" id="btnOfficeModal" title="התאמת שולחן הכתיבה: פריסה, צבעים, פונטים">עיצוב וסביבה</button>
+        </div>
+    </header>
+
+    <!-- Optional Word-Mode Formatting Ribbon -->
+    <div class="word-ribbon" id="wordRibbon" hidden>
+        <div class="ribbon-group">
+            <button type="button" class="rib-btn" data-cmd="bold" title="מודגש (Ctrl+B)"><b>B</b></button>
+            <button type="button" class="rib-btn" data-cmd="italic" title="נטוי (Ctrl+I)"><i>I</i></button>
+            <button type="button" class="rib-btn" data-cmd="underline" title="קו תחתון (Ctrl+U)"><u>U</u></button>
+            <button type="button" class="rib-btn" data-cmd="strikeThrough" title="קו חוצה"><s>S</s></button>
+        </div>
+        <div class="ribbon-sep"></div>
+        <div class="ribbon-group">
+            <button type="button" class="rib-btn" data-block="P" title="טקסט רגיל">רגיל</button>
+            <button type="button" class="rib-btn" data-block="H1" title="כותרת 1">H1</button>
+            <button type="button" class="rib-btn" data-block="H2" title="כותרת 2">H2</button>
+            <button type="button" class="rib-btn" data-block="H3" title="כותרת 3">H3</button>
+            <button type="button" class="rib-btn" data-block="BLOCKQUOTE" title="ציטוט">❞ ציטוט</button>
+            <button type="button" class="rib-btn" id="ribSizeDown" title="הקטן גודל טקסט מסומן">A-</button>
+            <button type="button" class="rib-btn" id="ribSizeUp" title="הגדל גודל טקסט מסומן">A+</button>
+        </div>
+        <div class="ribbon-sep"></div>
+        <div class="ribbon-group" aria-label="מרקר וצבע טקסט">
+            <button type="button" class="rib-btn hl-swatch" data-hl="rgba(245, 158, 11, 0.38)" title="מרקר צהוב" aria-label="מרקר צהוב" style="background:rgba(245,158,11,0.55)"></button>
+            <button type="button" class="rib-btn hl-swatch" data-hl="rgba(34, 197, 94, 0.32)" title="מרקר ירוק" aria-label="מרקר ירוק" style="background:rgba(34,197,94,0.48)"></button>
+            <button type="button" class="rib-btn hl-swatch" data-hl="rgba(56, 189, 248, 0.32)" title="מרקר כחול" aria-label="מרקר כחול" style="background:rgba(56,189,248,0.48)"></button>
+            <button type="button" class="rib-btn hl-swatch" data-hl="rgba(244, 114, 182, 0.35)" title="מרקר ורוד" aria-label="מרקר ורוד" style="background:rgba(244,114,182,0.50)"></button>
+            <button type="button" class="rib-btn" data-hl="transparent" title="הסר מרקר">ללא מרקר</button>
+            <label class="color-picker-btn" title="צבע טקסט">
+                <span>צבע</span>
+                <input type="color" id="ribForeColor" value="#e2e8f0">
+            </label>
+        </div>
+        <div class="ribbon-sep"></div>
+        <div class="ribbon-group">
+            <button type="button" class="rib-btn" data-cmd="insertUnorderedList" title="רשימת תבליטים">• רשימה</button>
+            <button type="button" class="rib-btn" data-cmd="insertOrderedList" title="רשימה ממוספרת">1. רשימה</button>
+            <button type="button" class="rib-btn" data-dir="rtl" title="יישור ימין (RTL)">RTL</button>
+            <button type="button" class="rib-btn" data-dir="ltr" title="יישור שמאל (LTR)">LTR</button>
+            <button type="button" class="rib-btn" data-dir="auto" title="כיוון אוטומטי לפסקה">Auto</button>
+            <button type="button" class="rib-btn" data-cmd="removeFormat" title="נקה עיצוב">נקה</button>
+        </div>
+        <div class="ribbon-sep"></div>
+        <div class="ribbon-group">
+            <button type="button" class="rib-btn" id="ribCopyRich" title="העתק טקסט מעוצב להדבקה ב-Word / Gmail">העתק מעוצב</button>
+            <button type="button" class="rib-btn" id="ribExportDoc" title="ייצא כמסמך Word (.doc) עם כל העיצובים">ייצוא Word</button>
+            <button type="button" class="rib-btn" id="ribExportHtml" title="ייצא כדף HTML מעוצב">ייצוא HTML</button>
+            <button type="button" class="rib-btn" id="ribPrint" title="הדפסה או שמירה כ-PDF">PDF / הדפסה</button>
+        </div>
+    </div>
+
+    <!-- Main Dual-Pane Workspace -->
+    <main class="app-layout" id="appLayout">
+        <nav class="tool-rail" id="toolRail" aria-label="כלי סביבת עבודה">
+            <button type="button" class="rail-btn" id="btnFolderDrawer" title="תיקיית קבצים (Alt+F)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                <span class="rail-label">תיקייה</span>
+            </button>
+            <button type="button" class="rail-btn" id="btnOutline" aria-pressed="false" title="תוכן עניינים (Ctrl+G)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                <span class="rail-label">כותרות</span>
+            </button>
+            <button type="button" class="rail-btn" id="btnSwapPanes" title="החלף צדדים בין ימין לשמאל">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/></svg>
+                <span class="rail-label">החלף</span>
+            </button>
+            <button type="button" class="rail-btn" id="btnToggleSingle" title="פאנל בודד / זוגי (Ctrl+M)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M12 4v16"/></svg>
+                <span class="rail-label">תצוגה</span>
+            </button>
+            <button type="button" class="rail-btn" id="btnSyncScroll" aria-pressed="false" title="סנכרון גלילה בין הפאנלים">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <span class="rail-label">סנכרון</span>
+            </button>
+            <button type="button" class="rail-btn" id="btnTypewriterScroll" aria-pressed="false" title="מרכוז שורה פעילה">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 6l4-3 4 3M8 18l4 3 4-3"/></svg>
+                <span class="rail-label">מרכוז</span>
+            </button>
+        </nav>
+
+        <section class="editor-wrapper" id="wrapper1" data-pane="1">
+            <div class="editor-pane-header">
+                <div class="pane-title-group">
+                    <span class="pane-title" id="title1">מסמך ראשי</span>
+                    <span class="pane-tag" id="tag1">כתיבה</span>
+                </div>
+                <div class="pane-controls">
+                    <div class="bidi-switch" role="group" aria-label="כיוון טקסט עורך 1">
+                        <button type="button" class="bidi-btn active" data-pane="1" data-bidi="auto" title="כיווניות אוטומטית לכל שורה">Auto</button>
+                        <button type="button" class="bidi-btn" data-pane="1" data-bidi="rtl" title="ימין לשמאל">RTL</button>
+                        <button type="button" class="bidi-btn" data-pane="1" data-bidi="ltr" title="שמאל לימין">LTR</button>
+                    </div>
+                    <button type="button" class="pane-icon-btn" id="btnLock1" aria-pressed="false" title="נעל פאנל לקריאה בלבד">נעילה</button>
+                </div>
+            </div>
+            <div class="editor-scroll-area" id="scrollArea1">
+                <div class="editor-container">
+                    <textarea id="box1" dir="auto" placeholder="פשוט להתחיל לכתוב כאן... (/ לפקודות מהירות)" spellcheck="false"></textarea>
+                    <div id="rich1" class="rich-editor" contenteditable="true" dir="auto" hidden spellcheck="false"></div>
+                    <article id="preview1" class="markdown-preview" hidden></article>
+                </div>
+            </div>
+            <div class="hud" id="hud1">0 מילים | 0 תווים</div>
+        </section>
+
+        <div class="pane-splitter" id="paneSplitter" role="separator" aria-orientation="vertical" title="גרור לשינוי רוחב הפאנלים (לחיצה כפולה לאיפוס)"></div>
+
+        <section class="editor-wrapper" id="wrapper2" data-pane="2">
+            <div class="editor-pane-header">
+                <div class="pane-title-group">
+                    <span class="pane-title" id="title2">מקורות וטיוטה</span>
+                    <span class="pane-tag" id="tag2">ייחוס</span>
+                </div>
+                <div class="pane-controls">
+                    <div class="bidi-switch" role="group" aria-label="כיוון טקסט עורך 2">
+                        <button type="button" class="bidi-btn active" data-pane="2" data-bidi="auto" title="כיווניות אוטומטית לכל שורה">Auto</button>
+                        <button type="button" class="bidi-btn" data-pane="2" data-bidi="rtl" title="ימין לשמאל">RTL</button>
+                        <button type="button" class="bidi-btn" data-pane="2" data-bidi="ltr" title="שמאל לימין">LTR</button>
+                    </div>
+                    <button type="button" class="pane-icon-btn" id="btnLock2" aria-pressed="false" title="נעל פאנל לקריאה בלבד">נעילה</button>
+                </div>
+            </div>
+            <div class="editor-scroll-area" id="scrollArea2">
+                <div class="editor-container">
+                    <textarea id="box2" dir="auto" placeholder="הדבק כאן מקורות, ציטוטים, הערות או טקסט לתגובה..." spellcheck="false"></textarea>
+                    <div id="rich2" class="rich-editor" contenteditable="true" dir="auto" hidden spellcheck="false"></div>
+                    <article id="preview2" class="markdown-preview" hidden></article>
+                </div>
+            </div>
+            <div class="hud" id="hud2">0 מילים | 0 תווים</div>
+        </section>
+    </main>
+
+    <!-- Scratchpad / Spare Parts Drawer -->
+    <aside class="stash-drawer" id="stashDrawer" hidden aria-label="המגירה">
+        <div class="stash-header">
+            <h3>המגירה (משפטים ורעיונות שמורים)</h3>
+            <button type="button" class="btn-close-modal" id="btnCloseStash" aria-label="סגור">✕</button>
+        </div>
+        <div class="stash-input-row">
+            <input type="text" id="stashQuickInput" placeholder="הוסף משפט או רעיון למגירה (או סמן טקסט ולחץ Alt+X)...">
+            <button type="button" class="btn-primary-action" id="btnAddStash">הוסף</button>
+        </div>
+        <div class="stash-list" id="stashList"></div>
+    </aside>
+
+    <!-- Local Folder Workspace Drawer (Alt+F) -->
+    <aside class="stash-drawer folder-drawer" id="folderDrawer" hidden aria-label="תיקיית עבודה מקומית">
+        <div class="folder-resize-handle" id="folderResizeHandle" title="גרור לשינוי רוחב"></div>
+        <div class="stash-header">
+            <h3 id="folderTitle">סביבת קבצים</h3>
+            <div class="header-actions">
+                <button type="button" class="btn-control" id="btnPickFolder" title="הוסף תיקייה מהמחשב">+ תיקייה</button>
+                <button type="button" class="btn-control" id="btnRefreshFolder" title="רענן קבצים" hidden>רענן</button>
+                <button type="button" class="btn-control btn-danger" id="btnClearFolders" title="נקה את כל התיקיות מהתצוגה" hidden>נקה</button>
+                <button type="button" class="btn-close-modal" id="btnCloseFolder" aria-label="סגור">✕</button>
+            </div>
+        </div>
+        <div class="stash-input-row" id="folderFilterRow" hidden>
+            <input type="text" id="folderFilterInput" placeholder="סנן לפי שם קובץ או תיקייה...">
+            <button type="button" class="btn-control" id="btnToggleHidden" hidden>מוסתרים</button>
+        </div>
+        <div class="stash-input-row" id="folderCreateRow" hidden>
+            <input type="text" id="newFolderFileInput" placeholder="קובץ חדש (notes.md) או שם תיקייה...">
+            <button type="button" class="btn-primary-action" id="btnCreateFolderFile">+ קובץ</button>
+            <button type="button" class="btn-control" id="btnCreateSubfolder">+ תיקייה</button>
+        </div>
+        <div class="folder-file-list" id="folderFileList">
+            <div class="folder-empty">לחץ על "+ תיקייה" כדי לחבר תיקיות טקסט מהמחשב.</div>
+        </div>
+    </aside>
+
+    <!-- Quick File Switcher (Ctrl+P) -->
+    <dialog id="quickFileModal" class="native-dialog palette-dialog" closedby="any" aria-label="מעבר מהיר לקובץ">
+        <div class="dialog-inner">
+            <input type="text" id="quickFileSearch" placeholder="הקלד שם קובץ או תיקייה למעבר מהיר (Ctrl+P)..." autocomplete="off">
+            <div id="quickFileList" class="palette-list"></div>
+        </div>
+    </dialog>
+
+    <!-- Document Outline Drawer (Ctrl+G) -->
+    <aside class="stash-drawer outline-drawer" id="outlineDrawer" hidden aria-label="תוכן עניינים">
+        <div class="stash-header">
+            <h3>תוכן עניינים</h3>
+            <button type="button" class="btn-close-modal" id="btnCloseOutline" aria-label="סגור">✕</button>
+        </div>
+        <div class="outline-list" id="outlineList"></div>
+    </aside>
+
+    <!-- Local Find & Replace Bar (Ctrl+F) -->
+    <div class="find-replace-bar" id="findReplaceBar" hidden role="region" aria-label="חיפוש והחלפה">
+        <div class="find-row">
+            <input type="text" id="findInput" placeholder="חפש בפאנל הפעיל...">
+            <span class="find-count" id="findMatchCount">0/0</span>
+            <button type="button" class="btn-control" id="btnFindPrev" title="הקודם">▲</button>
+            <button type="button" class="btn-control" id="btnFindNext" title="הבא (Enter)">▼</button>
+            <button type="button" class="btn-close-modal" id="btnCloseFind" aria-label="סגור">✕</button>
+        </div>
+        <div class="find-row">
+            <input type="text" id="replaceInput" placeholder="החלף ב...">
+            <button type="button" class="btn-control" id="btnReplaceOne">החלף</button>
+            <button type="button" class="btn-control" id="btnReplaceAll">החלף הכל</button>
+        </div>
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <footer class="bottom-status-bar" id="statusBar">
+        <div class="status-left">
+            <button type="button" class="status-btn" id="btnAudioMenu" aria-expanded="false" title="תפריט סאונד הקלדה ואווירת רקע (Ctrl+Shift+U)">
+                <span id="audioMenuLabel">סאונד: מכני</span>
+            </button>
+            <div class="audio-popover" id="audioPopover" hidden role="dialog" aria-label="הגדרות סאונד ואווירה">
+                <div class="audio-section-title">צליל הקלדה</div>
+                <div class="audio-grid" id="audioProfileGrid">
+                    <button type="button" class="audio-chip" data-audio-profile="mechanical">מכני</button>
+                    <button type="button" class="audio-chip" data-audio-profile="thock">Thock רך</button>
+                    <button type="button" class="audio-chip" data-audio-profile="cream">Cream חלבי</button>
+                    <button type="button" class="audio-chip" data-audio-profile="wood">עץ רך</button>
+                    <button type="button" class="audio-chip" data-audio-profile="bubble">בועה רכה</button>
+                    <button type="button" class="audio-chip" data-audio-profile="typewriter">מכונת כתיבה</button>
+                    <button type="button" class="audio-chip" data-audio-profile="muted">מושתק</button>
+                </div>
+                <label class="audio-vol-row">
+                    <span>עוצמת הקלדה</span>
+                    <input type="range" id="typingVolume" min="0" max="100" value="70">
+                </label>
+                <div class="audio-section-title">צליל רקע לריכוז (ADHD)</div>
+                <div class="audio-grid" id="ambientProfileGrid">
+                    <button type="button" class="audio-chip" data-ambient="off">כבוי</button>
+                    <button type="button" class="audio-chip" data-ambient="pink">רעש ורוד</button>
+                    <button type="button" class="audio-chip" data-ambient="brown">רעש חום</button>
+                    <button type="button" class="audio-chip" data-ambient="rain">גשם רך</button>
+                    <button type="button" class="audio-chip" data-ambient="warm">המהום חם</button>
+                    <button type="button" class="audio-chip" data-ambient="vinyl">תקליט חם</button>
+                    <button type="button" class="audio-chip" data-ambient="alpha">אלפא 10Hz</button>
+                </div>
+                <label class="audio-vol-row">
+                    <span>עוצמת רקע</span>
+                    <input type="range" id="ambientVolume" min="0" max="100" value="55">
+                </label>
+            </div>
+            <div class="status-separator"></div>
+            <div class="status-stat" id="statusSelectionStats" hidden></div>
+            <div class="status-stat" id="statusReadingTime">0 דק' קריאה</div>
+            <div class="status-separator"></div>
+            <div class="status-stat" id="statusSessionGain">+0 מילים בסשן</div>
+        </div>
+
+        <div class="status-center">
+            <button type="button" class="status-btn sprint-btn" id="btnOpenSprint" title="יעד מילים וספרינט כתיבה">
+                <span class="goal-indicator">יעד: <b id="statusGoalPercent">ללא</b></span>
+                <span class="timer-indicator" id="statusSprintTimer">ספרינט כתיבה</span>
+            </button>
+        </div>
+
+        <div class="status-right">
+            <button type="button" class="status-btn" id="btnCommandPaletteTrigger" title="לוח פקודות מהיר (Ctrl+K)">
+                <span>פקודות</span>
+                <kbd>Ctrl+K</kbd>
+            </button>
+            <button type="button" class="status-btn" id="btnHistoryTrigger" title="היסטוריית גרסאות והשוואה (Ctrl+H)">
+                <span>היסטוריה ו-Diff</span>
+                <kbd>Ctrl+H</kbd>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Slash Commands Popup -->
+    <div class="slash-menu" id="slashMenu" hidden>
+        <div class="slash-menu-header">פקודות עיצוב מהיר</div>
+        <div class="slash-menu-list" id="slashMenuList">
+            <div class="slash-item active" data-action="h1"><span class="slash-icon">H1</span><div class="slash-text"><div class="slash-title">כותרת ראשית</div><div class="slash-desc">הוסף #</div></div></div>
+            <div class="slash-item" data-action="h2"><span class="slash-icon">H2</span><div class="slash-text"><div class="slash-title">כותרת משנית</div><div class="slash-desc">הוסף ##</div></div></div>
+            <div class="slash-item" data-action="h3"><span class="slash-icon">H3</span><div class="slash-text"><div class="slash-title">כותרת קטנה</div><div class="slash-desc">הוסף ###</div></div></div>
+            <div class="slash-item" data-action="quote"><span class="slash-icon">❞</span><div class="slash-text"><div class="slash-title">ציטוט</div><div class="slash-desc">בלוק &gt;</div></div></div>
+            <div class="slash-item" data-action="bullet"><span class="slash-icon">•</span><div class="slash-text"><div class="slash-title">רשימת תבליטים</div><div class="slash-desc">פריט -</div></div></div>
+            <div class="slash-item" data-action="todo"><span class="slash-icon">☑</span><div class="slash-text"><div class="slash-title">משימה</div><div class="slash-desc">תיבת סימון - [ ]</div></div></div>
+            <div class="slash-item" data-action="divider"><span class="slash-icon">—</span><div class="slash-text"><div class="slash-title">קו מפריד</div><div class="slash-desc">הפרדה ---</div></div></div>
+            <div class="slash-item" data-action="timestamp"><span class="slash-icon">🕒</span><div class="slash-text"><div class="slash-title">חותמת זמן</div><div class="slash-desc">תאריך ושעה</div></div></div>
+        </div>
+    </div>
+
+    <!-- Command Palette Dialog (Ctrl+K) -->
+    <dialog id="commandPaletteModal" class="native-dialog palette-dialog" closedby="any" aria-label="לוח פקודות">
+        <div class="command-palette">
+            <div class="palette-search-wrapper">
+                <input type="text" id="paletteSearch" placeholder="הקלד פקודה או חפש פעולה..." autocomplete="off" autofocus>
+                <kbd class="esc-badge">ESC</kbd>
+            </div>
+            <div class="palette-list" id="paletteList"></div>
+            <div class="palette-footer">
+                <span>ניווט: <kbd>↑</kbd> <kbd>↓</kbd></span>
+                <span>בחירה: <kbd>Enter</kbd></span>
+                <span>סגירה: <kbd>Esc</kbd></span>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Office Customization Dialog -->
+    <dialog id="officeModal" class="native-dialog" closedby="any" aria-labelledby="officeModalTitle">
+        <div class="dialog-inner">
+            <div class="modal-header">
+                <h1 id="officeModalTitle">משרד הכתיבה האישי</h1>
+                <form method="dialog"><button class="btn-close-modal" aria-label="סגור">✕</button></form>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>סגנון שולחן עבודה (פריסה):</label>
+                    <div class="theme-grid" id="layoutGrid">
+                        <button type="button" class="theme-chip" data-layout="centre-rail">שדרה מרכזית</button>
+                        <button type="button" class="theme-chip" data-layout="desk-sheets">שולחן ודפים</button>
+                        <button type="button" class="theme-chip" data-layout="book-codex">ספר פתוח</button>
+                        <button type="button" class="theme-chip" data-layout="classic">סרגל קלאסי</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>ערכת צבעים (חושך ונייר):</label>
+                    <div class="theme-grid" id="themeGrid">
+                        <button type="button" class="theme-chip" data-theme="cyber"><span class="swatch sw-cyber"></span>Cyber Terminal</button>
+                        <button type="button" class="theme-chip" data-theme="tokyo"><span class="swatch sw-tokyo"></span>Tokyo Slate</button>
+                        <button type="button" class="theme-chip" data-theme="warm"><span class="swatch sw-warm"></span>Warm Charcoal</button>
+                        <button type="button" class="theme-chip" data-theme="oled"><span class="swatch sw-oled"></span>OLED Pure Black</button>
+                        <button type="button" class="theme-chip" data-theme="ivory"><span class="swatch sw-ivory"></span>Warm Ivory Paper</button>
+                        <button type="button" class="theme-chip" data-theme="nordic"><span class="swatch sw-nordic"></span>Nordic Mist</button>
+                        <button type="button" class="theme-chip" data-theme="sanctuary"><span class="swatch sw-sanctuary"></span>Winter Sanctuary</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="selectFontFamily">גופן כתיבה:</label>
+                    <select id="selectFontFamily" class="full-select">
+                        <option value="'Assistant', sans-serif">Assistant (נקי ומודרני)</option>
+                        <option value="'Heebo', sans-serif">Heebo (קומפקטי וחד)</option>
+                        <option value="'Rubik', sans-serif">Rubik (רך ועגול)</option>
+                        <option value="'Frank Ruhl Libre', serif">Frank Ruhl Libre (ספרותי / עיתונאי)</option>
+                        <option value="'JetBrains Mono', monospace">JetBrains Mono (טרמינל / קוד)</option>
+                    </select>
+                </div>
+
+                <div class="sliders-grid">
+                    <div class="form-group">
+                        <label for="rangeFontSize">גודל גופן: <b id="valFontSize">18px</b></label>
+                        <input type="range" id="rangeFontSize" min="14" max="26" step="1" value="18">
+                    </div>
+                    <div class="form-group">
+                        <label for="rangeLineHeight">מרווח שורות: <b id="valLineHeight">1.75</b></label>
+                        <input type="range" id="rangeLineHeight" min="1.35" max="2.2" step="0.05" value="1.75">
+                    </div>
+                    <div class="form-group">
+                        <label for="rangeMaxWidth">רוחב עמודה: <b id="valMaxWidth">760px</b></label>
+                        <input type="range" id="rangeMaxWidth" min="560" max="1100" step="20" value="760">
+                    </div>
+                </div>
+
+                <div class="form-group toggle-row">
+                    <label for="chkFocusDim">מיקוד מכונת כתיבה ועמעום פסקאות לא פעילות (Ctrl+J)</label>
+                    <input type="checkbox" id="chkFocusDim">
+                </div>
+                <div class="form-group toggle-row">
+                    <label for="chkSanctuaryFade">עמעום שקט של הממשק בזמן הקלדה (מצב מחסה)</label>
+                    <input type="checkbox" id="chkSanctuaryFade">
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Sprint & Goal Dialog -->
+    <dialog id="sprintModal" class="native-dialog" closedby="any" aria-labelledby="sprintModalTitle">
+        <div class="dialog-inner">
+            <div class="modal-header">
+                <h1 id="sprintModalTitle">יעדי כתיבה וספרינט</h1>
+                <form method="dialog"><button class="btn-close-modal" aria-label="סגור">✕</button></form>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="inputWordGoal">יעד מילים לסשן הנוכחי:</label>
+                    <div class="input-with-action">
+                        <input type="number" id="inputWordGoal" placeholder="לדוגמה: 500" min="0" step="50">
+                        <button type="button" class="btn-primary-action" id="btnSaveWordGoal">הגדר יעד</button>
+                    </div>
+                </div>
+                <hr class="modal-divider">
+                <div class="form-group">
+                    <label>ספרינט כתיבה ממוקד:</label>
+                    <div class="sprint-presets">
+                        <button type="button" class="btn-preset" data-minutes="10">10 דק'</button>
+                        <button type="button" class="btn-preset" data-minutes="20">20 דק'</button>
+                        <button type="button" class="btn-preset" data-minutes="30">30 דק'</button>
+                        <button type="button" class="btn-preset" data-minutes="45">45 דק'</button>
+                    </div>
+                    <div class="sprint-active-box" id="sprintActiveBox" hidden>
+                        <div class="sprint-time-remaining" id="sprintTimeRemaining">20:00</div>
+                        <div class="sprint-controls">
+                            <button type="button" class="btn-control" id="btnSprintPause">השהה</button>
+                            <button type="button" class="btn-control btn-danger" id="btnSprintCancel">בטל ספרינט</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- History & Diff Dialog (Ctrl+H) -->
+    <dialog id="historyModal" class="native-dialog history-dialog" closedby="any" aria-labelledby="historyModalTitle">
+        <div class="dialog-inner">
+            <div class="modal-header">
+                <h1 id="historyModalTitle">היסטוריית גרסאות והשוואת שינויים (Ctrl+H)</h1>
+                <div class="header-actions">
+                    <button type="button" id="btnClearAllHistory" class="btn-danger-link">נקה הכל</button>
+                    <form method="dialog"><button class="btn-close-modal" aria-label="סגור">✕</button></form>
+                </div>
+            </div>
+            <input type="text" id="historySearch" placeholder="חיפוש לפי תוכן או תאריך...">
+            <div id="historyList" class="history-list"></div>
+        </div>
+    </dialog>
+
+    <!-- Confirm Dialog (Replaces native confirm) -->
+    <dialog id="confirmModal" class="native-dialog confirm-dialog" closedby="closerequest" aria-labelledby="confirmTitle">
+        <div class="dialog-inner">
+            <h1 id="confirmTitle">אישור פעולה</h1>
+            <p id="confirmMessage"></p>
+            <form method="dialog" class="confirm-actions">
+                <button value="cancel" class="btn-control" autofocus>ביטול</button>
+                <button value="confirm" class="btn-primary-action btn-danger">אישור</button>
+            </form>
+        </div>
+    </dialog>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

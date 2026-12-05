@@ -1,0 +1,19 @@
+{
+  "name": "VersoDesk — Dual-Pane Writing Studio",
+  "short_name": "VersoDesk",
+  "description": "Local-first, zero-dependency dual-pane writing studio for Markdown, rich Word mode, and bilingual drafting.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111110",
+  "theme_color": "#111110",
+  "dir": "rtl",
+  "lang": "he",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
