@@ -1321,6 +1321,7 @@ body.sanctuary-typing .editor-wrapper:not(.active-pane) .editor-pane-header {
 
 @media (max-width: 768px) {
     body {
+        height: var(--app-height, 100dvh);
         padding-top: env(safe-area-inset-top, 0px);
         max-width: 100%;
     }
@@ -1508,6 +1509,8 @@ body.sanctuary-typing .editor-wrapper:not(.active-pane) .editor-pane-header {
     body[data-layout="book-codex"] .editor-scroll-area {
         padding: 14px 14px 48px;
     }
+    input,
+    select,
     textarea,
     .rich-editor,
     .markdown-preview {

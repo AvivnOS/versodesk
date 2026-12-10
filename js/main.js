@@ -363,6 +363,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     btnToggleSingle.addEventListener("click", toggleSinglePane);
 
+    // iOS Safari visualViewport height sync (handles virtual keyboard resize)
+    if (window.visualViewport) {
+        const syncViewportHeight = () => {
+            if (window.innerWidth <= 768) {
+                document.documentElement.style.setProperty("--app-height", window.visualViewport.height + "px");
+            } else {
+                document.documentElement.style.removeProperty("--app-height");
+            }
+        };
+        syncViewportHeight();
+        window.visualViewport.addEventListener("resize", syncViewportHeight);
+    }
+
     // Mobile Pane Switcher (1 / 2 / vertical split)
     const mobilePaneBtns = document.querySelectorAll(".mobile-pane-btn");
     function applyMobileView(view) {

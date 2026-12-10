@@ -1,10 +1,11 @@
-const CACHE_NAME = "writing-terminal-v2";
+const CACHE_NAME = "writing-terminal-v3";
 const ASSETS = [
     "./",
     "./index.html",
     "./style.css",
     "./manifest.webmanifest",
     "./assets/icon.svg",
+    "./assets/icon-180.png",
     "./assets/icon-192.png",
     "./assets/icon-512.png",
     "./assets/icon-maskable-512.png",
