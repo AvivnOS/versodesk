@@ -1,15 +1,15 @@
-const CACHE_NAME = "writing-terminal-v4";
+const CACHE_NAME = "writing-terminal-v5";
 const ASSETS = [
     "./",
     "./index.html",
-    "./style.css",
+    "./style.css?v=5",
     "./manifest.webmanifest",
     "./assets/icon.svg",
     "./assets/icon-180.png",
     "./assets/icon-192.png",
     "./assets/icon-512.png",
     "./assets/icon-maskable-512.png",
-    "./js/main.js",
+    "./js/main.js?v=5",
     "./js/audio.js",
     "./js/storage.js",
     "./js/markdown.js",
@@ -36,7 +36,7 @@ self.addEventListener("fetch", (event) => {
     const url = new URL(event.request.url);
     if (url.origin !== self.location.origin) return;
     event.respondWith(
-        fetch(event.request)
+        fetch(event.request, { cache: "no-cache" })
             .then((res) => {
                 if (res.ok) {
                     const copy = res.clone();
