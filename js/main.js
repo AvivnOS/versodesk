@@ -376,8 +376,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.visualViewport.addEventListener("resize", syncViewportHeight);
     }
 
-    // Mobile Pane Switcher (1 / 2 / vertical split)
-    const mobilePaneBtns = document.querySelectorAll(".mobile-pane-btn");
+    // Mobile Pane Switcher (1 / 2 / vertical split) + Thumb Tools Sheet
+    const mobilePaneBtns = document.querySelectorAll(".mobile-pane-btn[data-mobile-view]");
     function applyMobileView(view) {
         const v = (view === "2" || view === "split") ? view : "1";
         appLayout.dataset.mobileView = v;
@@ -399,6 +399,84 @@ document.addEventListener("DOMContentLoaded", async () => {
             applyMobileView(v);
             setState("mobile_view", v);
         });
+    });
+
+    const mobileToolsSheet = document.getElementById("mobileToolsSheet");
+    const mobileSheetStats = document.getElementById("mobileSheetStats");
+    const btnSheetLock = document.getElementById("btnSheetLock");
+    const sheetBidiBtns = document.querySelectorAll(".sheet-bidi-btn");
+
+    function syncMobileSheetState() {
+        const hudEl = activePane === 1 ? hud1 : hud2;
+        if (mobileSheetStats && hudEl) mobileSheetStats.textContent = hudEl.textContent;
+        const lockBtn = activePane === 1 ? btnLock1 : btnLock2;
+        const isLocked = lockBtn?.getAttribute("aria-pressed") === "true";
+        if (btnSheetLock) {
+            btnSheetLock.textContent = isLocked ? "בטל נעילת פאנל" : "נעילת פאנל";
+            btnSheetLock.setAttribute("aria-pressed", String(isLocked));
+        }
+        const curBidi = paneBiDi[activePane] || "auto";
+        sheetBidiBtns.forEach((b) => b.classList.toggle("active", b.dataset.sheetBidi === curBidi));
+    }
+
+    document.getElementById("btnMobileStash")?.addEventListener("click", () => {
+        document.getElementById("btnStashDrawer")?.click();
+    });
+    document.getElementById("btnMobileMore")?.addEventListener("click", () => {
+        syncMobileSheetState();
+        mobileToolsSheet?.showModal();
+    });
+    document.getElementById("btnCloseMobileSheet")?.addEventListener("click", () => {
+        mobileToolsSheet?.close();
+    });
+    mobileToolsSheet?.addEventListener("click", (e) => {
+        if (e.target === mobileToolsSheet) mobileToolsSheet.close();
+    });
+
+    document.querySelectorAll("[data-sheet-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const act = btn.dataset.sheetAction;
+            mobileToolsSheet?.close();
+            if (act === "office") officeModal.showModal();
+            else if (act === "audio") document.getElementById("btnAudioMenu")?.click();
+            else if (act === "find") {
+                const bar = document.getElementById("findReplaceBar");
+                if (bar) { bar.hidden = false; document.getElementById("findInput")?.focus(); }
+            } else if (act === "outline") document.getElementById("btnOutline")?.click();
+            else if (act === "sprint") document.getElementById("btnOpenSprint")?.click();
+            else if (act === "history") document.getElementById("btnHistoryTrigger")?.click();
+            else if (act === "lock") togglePaneLock(activePane);
+            else if (act === "palette") document.getElementById("btnCommandPaletteTrigger")?.click();
+        });
+    });
+
+    sheetBidiBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            setPaneBiDi(activePane, btn.dataset.sheetBidi);
+            syncMobileSheetState();
+        });
+    });
+
+    // Swipe down to dismiss Mobile Tools Sheet
+    const sheetHandle = document.getElementById("mobileSheetHandle");
+    let sheetDragStartY = null;
+    sheetHandle?.addEventListener("pointerdown", (e) => {
+        sheetDragStartY = e.clientY;
+        mobileToolsSheet.style.transition = "none";
+        sheetHandle.setPointerCapture(e.pointerId);
+    });
+    sheetHandle?.addEventListener("pointermove", (e) => {
+        if (sheetDragStartY === null) return;
+        const dy = Math.max(0, e.clientY - sheetDragStartY);
+        mobileToolsSheet.style.transform = `translateY(${dy}px)`;
+    });
+    sheetHandle?.addEventListener("pointerup", (e) => {
+        if (sheetDragStartY === null) return;
+        const dy = e.clientY - sheetDragStartY;
+        sheetDragStartY = null;
+        mobileToolsSheet.style.transition = "";
+        mobileToolsSheet.style.transform = "";
+        if (dy > 60) mobileToolsSheet.close();
     });
 
     const savedSplit = await getState("pane_split_pct", 50);

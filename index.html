@@ -15,7 +15,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body class="theme-cyber" data-layout="centre-rail">
     <div class="save-led" id="saveLed" title="חיווי שמירה"></div>
@@ -88,13 +88,6 @@
             <button type="button" class="rib-btn" id="ribPrint" title="הדפסה או שמירה כ-PDF">PDF / הדפסה</button>
         </div>
     </div>
-
-    <!-- Mobile Pane Switcher (Hidden on Desktop) -->
-    <nav class="mobile-pane-bar" id="mobilePaneBar" aria-label="בחירת פאנל בנייד">
-        <button type="button" class="mobile-pane-btn" data-mobile-view="1" aria-pressed="true">מסמך ראשי</button>
-        <button type="button" class="mobile-pane-btn" data-mobile-view="2" aria-pressed="false">מקורות</button>
-        <button type="button" class="mobile-pane-btn" data-mobile-view="split" aria-pressed="false">מפוצל ↕</button>
-    </nav>
 
     <!-- Main Dual-Pane Workspace -->
     <main class="app-layout" id="appLayout">
@@ -256,36 +249,6 @@
             <button type="button" class="status-btn" id="btnAudioMenu" aria-expanded="false" title="תפריט סאונד הקלדה ואווירת רקע (Ctrl+Shift+U)">
                 <span id="audioMenuLabel">סאונד: מכני</span>
             </button>
-            <div class="audio-popover" id="audioPopover" hidden role="dialog" aria-label="הגדרות סאונד ואווירה">
-                <div class="audio-section-title">צליל הקלדה</div>
-                <div class="audio-grid" id="audioProfileGrid">
-                    <button type="button" class="audio-chip" data-audio-profile="mechanical">מכני</button>
-                    <button type="button" class="audio-chip" data-audio-profile="thock">Thock רך</button>
-                    <button type="button" class="audio-chip" data-audio-profile="cream">Cream חלבי</button>
-                    <button type="button" class="audio-chip" data-audio-profile="wood">עץ רך</button>
-                    <button type="button" class="audio-chip" data-audio-profile="bubble">בועה רכה</button>
-                    <button type="button" class="audio-chip" data-audio-profile="typewriter">מכונת כתיבה</button>
-                    <button type="button" class="audio-chip" data-audio-profile="muted">מושתק</button>
-                </div>
-                <label class="audio-vol-row">
-                    <span>עוצמת הקלדה</span>
-                    <input type="range" id="typingVolume" min="0" max="100" value="70">
-                </label>
-                <div class="audio-section-title">צליל רקע לריכוז (ADHD)</div>
-                <div class="audio-grid" id="ambientProfileGrid">
-                    <button type="button" class="audio-chip" data-ambient="off">כבוי</button>
-                    <button type="button" class="audio-chip" data-ambient="pink">רעש ורוד</button>
-                    <button type="button" class="audio-chip" data-ambient="brown">רעש חום</button>
-                    <button type="button" class="audio-chip" data-ambient="rain">גשם רך</button>
-                    <button type="button" class="audio-chip" data-ambient="warm">המהום חם</button>
-                    <button type="button" class="audio-chip" data-ambient="vinyl">תקליט חם</button>
-                    <button type="button" class="audio-chip" data-ambient="alpha">אלפא 10Hz</button>
-                </div>
-                <label class="audio-vol-row">
-                    <span>עוצמת רקע</span>
-                    <input type="range" id="ambientVolume" min="0" max="100" value="55">
-                </label>
-            </div>
             <div class="status-separator"></div>
             <div class="status-stat" id="statusSelectionStats" hidden></div>
             <div class="status-stat" id="statusReadingTime">0 דק' קריאה</div>
@@ -311,6 +274,74 @@
             </button>
         </div>
     </footer>
+
+    <!-- Audio & Ambient Popover -->
+    <div class="audio-popover" id="audioPopover" hidden role="dialog" aria-label="הגדרות סאונד ואווירה">
+        <div class="audio-section-title">צליל הקלדה</div>
+        <div class="audio-grid" id="audioProfileGrid">
+            <button type="button" class="audio-chip" data-audio-profile="mechanical">מכני</button>
+            <button type="button" class="audio-chip" data-audio-profile="thock">Thock רך</button>
+            <button type="button" class="audio-chip" data-audio-profile="cream">Cream חלבי</button>
+            <button type="button" class="audio-chip" data-audio-profile="wood">עץ רך</button>
+            <button type="button" class="audio-chip" data-audio-profile="bubble">בועה רכה</button>
+            <button type="button" class="audio-chip" data-audio-profile="typewriter">מכונת כתיבה</button>
+            <button type="button" class="audio-chip" data-audio-profile="muted">מושתק</button>
+        </div>
+        <label class="audio-vol-row">
+            <span>עוצמת הקלדה</span>
+            <input type="range" id="typingVolume" min="0" max="100" value="70">
+        </label>
+        <div class="audio-section-title">צליל רקע לריכוז (ADHD)</div>
+        <div class="audio-grid" id="ambientProfileGrid">
+            <button type="button" class="audio-chip" data-ambient="off">כבוי</button>
+            <button type="button" class="audio-chip" data-ambient="pink">רעש ורוד</button>
+            <button type="button" class="audio-chip" data-ambient="brown">רעש חום</button>
+            <button type="button" class="audio-chip" data-ambient="rain">גשם רך</button>
+            <button type="button" class="audio-chip" data-ambient="warm">המהום חם</button>
+            <button type="button" class="audio-chip" data-ambient="vinyl">תקליט חם</button>
+            <button type="button" class="audio-chip" data-ambient="alpha">אלפא 10Hz</button>
+        </div>
+        <label class="audio-vol-row">
+            <span>עוצמת רקע</span>
+            <input type="range" id="ambientVolume" min="0" max="100" value="55">
+        </label>
+    </div>
+
+    <!-- Mobile Thumb Bar (Hidden on Desktop) -->
+    <nav class="mobile-pane-bar" id="mobilePaneBar" aria-label="ניווט בנייד">
+        <button type="button" class="mobile-pane-btn" data-mobile-view="1" aria-pressed="true">מסמך</button>
+        <button type="button" class="mobile-pane-btn" data-mobile-view="2" aria-pressed="false">מקורות</button>
+        <button type="button" class="mobile-pane-btn" data-mobile-view="split" aria-pressed="false">מפוצל ↕</button>
+        <button type="button" class="mobile-pane-btn" id="btnMobileStash">המגירה</button>
+        <button type="button" class="mobile-pane-btn" id="btnMobileMore" aria-haspopup="dialog">⋯ עוד</button>
+    </nav>
+
+    <!-- Mobile Slide-Up Tools Sheet -->
+    <dialog id="mobileToolsSheet" class="mobile-sheet" closedby="any" aria-label="כלים ואפשרויות">
+        <div class="sheet-handle" id="mobileSheetHandle" aria-hidden="true"></div>
+        <div class="sheet-header">
+            <span class="sheet-stats" id="mobileSheetStats">0 מילים | 0 תווים</span>
+            <button type="button" class="btn-close-modal" id="btnCloseMobileSheet" aria-label="סגור">✕</button>
+        </div>
+        <div class="sheet-grid">
+            <button type="button" class="sheet-tile" data-sheet-action="office">עיצוב וסביבה</button>
+            <button type="button" class="sheet-tile" data-sheet-action="audio">סאונד ואווירה</button>
+            <button type="button" class="sheet-tile" data-sheet-action="find">חיפוש והחלפה</button>
+            <button type="button" class="sheet-tile" data-sheet-action="outline">תוכן עניינים</button>
+            <button type="button" class="sheet-tile" data-sheet-action="sprint">יעד וספרינט</button>
+            <button type="button" class="sheet-tile" data-sheet-action="history">היסטוריה ו-Diff</button>
+            <button type="button" class="sheet-tile" data-sheet-action="lock" id="btnSheetLock">נעילת פאנל</button>
+            <button type="button" class="sheet-tile" data-sheet-action="palette">לוח פקודות</button>
+        </div>
+        <div class="sheet-bidi-row">
+            <span>כיוון פאנל פעיל:</span>
+            <div class="bidi-switch" role="group" aria-label="כיוון טקסט בנייד">
+                <button type="button" class="bidi-btn sheet-bidi-btn" data-sheet-bidi="auto">Auto</button>
+                <button type="button" class="bidi-btn sheet-bidi-btn" data-sheet-bidi="rtl">RTL</button>
+                <button type="button" class="bidi-btn sheet-bidi-btn" data-sheet-bidi="ltr">LTR</button>
+            </div>
+        </div>
+    </dialog>
 
     <!-- Slash Commands Popup -->
     <div class="slash-menu" id="slashMenu" hidden>
@@ -475,6 +506,6 @@
         </div>
     </dialog>
 
-    <script type="module" src="js/main.js?v=6"></script>
+    <script type="module" src="js/main.js?v=7"></script>
 </body>
 </html>
