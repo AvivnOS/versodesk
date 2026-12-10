@@ -1,15 +1,15 @@
-const CACHE_NAME = "writing-terminal-v8";
+const CACHE_NAME = "writing-terminal-v9";
 const ASSETS = [
     "./",
     "./index.html",
-    "./style.css?v=8",
+    "./style.css?v=9",
     "./manifest.webmanifest",
     "./assets/icon.svg",
     "./assets/icon-180.png",
     "./assets/icon-192.png",
     "./assets/icon-512.png",
     "./assets/icon-maskable-512.png",
-    "./js/main.js?v=8",
+    "./js/main.js?v=9",
     "./js/audio.js",
     "./js/storage.js",
     "./js/markdown.js",

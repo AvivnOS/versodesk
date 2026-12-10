@@ -23,7 +23,22 @@ import {
 } from "./markdown.js";
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController || refreshing) return;
+        const active = document.activeElement;
+        const typing = active?.matches?.("textarea, [contenteditable='true']");
+        const doReload = () => { if (!refreshing) { refreshing = true; location.reload(); } };
+        if (!typing) doReload();
+        else active.addEventListener("blur", doReload, { once: true });
+    });
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") reg.update().catch(() => {});
+        });
+        setInterval(() => reg.update().catch(() => {}), 60000);
+    }).catch(() => {});
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
