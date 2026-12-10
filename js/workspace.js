@@ -398,7 +398,7 @@ export async function initWorkspace({
             showToast(`נוספה תיקייה: ${dirHandle.name}`);
         } catch (err) {
             if (err?.message === "UNSUPPORTED_DIR_PICKER") {
-                showToast("הדפדפן אינו תומך בחיבור תיקייה מקומית (נדרש Chrome/Edge)");
+                showToast("חיבור תיקייה זמין בדסקטופ; בנייד השתמש בכפתור 'פתיחה' לטעינת קבצים");
             }
         }
     }

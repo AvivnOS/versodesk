@@ -363,6 +363,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     btnToggleSingle.addEventListener("click", toggleSinglePane);
 
+    // Mobile Pane Switcher (1 / 2 / vertical split)
+    const mobilePaneBtns = document.querySelectorAll(".mobile-pane-btn");
+    function applyMobileView(view) {
+        const v = (view === "2" || view === "split") ? view : "1";
+        appLayout.dataset.mobileView = v;
+        mobilePaneBtns.forEach((btn) => {
+            btn.setAttribute("aria-pressed", String(btn.dataset.mobileView === v));
+        });
+        if (v === "1" || v === "2") setActivePane(Number(v));
+    }
+    applyMobileView(await getState("mobile_view", "1"));
+    mobilePaneBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const v = btn.dataset.mobileView;
+            applyMobileView(v);
+            setState("mobile_view", v);
+        });
+    });
+
     const savedSplit = await getState("pane_split_pct", 50);
     wrapper1.style.flex = `${savedSplit} 1 0%`;
     wrapper2.style.flex = `${100 - savedSplit} 1 0%`;
@@ -376,11 +395,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     splitter.addEventListener("pointermove", (e) => {
         if (!draggingSplit) return;
         const rect = appLayout.getBoundingClientRect();
-        let pct = ((e.clientX - rect.left) / rect.width) * 100;
-        // In RTL, wrapper1 is on the right unless swapped
-        const isRtl = getComputedStyle(appLayout).direction === "rtl";
-        const effectiveRtl = swapped ? !isRtl : isRtl;
-        if (effectiveRtl) pct = 100 - pct;
+        let pct;
+        if (window.innerWidth <= 768) {
+            const railH = toolRail?.offsetHeight || 0;
+            const availH = Math.max(1, rect.height - railH);
+            pct = ((e.clientY - (rect.top + railH)) / availH) * 100;
+        } else {
+            pct = ((e.clientX - rect.left) / rect.width) * 100;
+            // In RTL, wrapper1 is on the right unless swapped
+            const isRtl = getComputedStyle(appLayout).direction === "rtl";
+            const effectiveRtl = swapped ? !isRtl : isRtl;
+            if (effectiveRtl) pct = 100 - pct;
+        }
         pct = Math.max(22, Math.min(78, pct));
         wrapper1.style.flex = `${pct} 1 0%`;
         wrapper2.style.flex = `${100 - pct} 1 0%`;
