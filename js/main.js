@@ -403,31 +403,26 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const mobileToolsSheet = document.getElementById("mobileToolsSheet");
     const mobileSheetStats = document.getElementById("mobileSheetStats");
-    const btnSheetLock = document.getElementById("btnSheetLock");
-    const sheetBidiBtns = document.querySelectorAll(".sheet-bidi-btn");
+    const mobileStashCount = document.getElementById("mobileStashCount");
+    const mobileAudioLabel = document.getElementById("mobileAudioLabel");
+    const btnSheetBidiCycle = document.getElementById("btnSheetBidiCycle");
 
     function syncMobileSheetState() {
         const hudEl = activePane === 1 ? hud1 : hud2;
-        if (mobileSheetStats && hudEl) mobileSheetStats.textContent = hudEl.textContent;
-        const lockBtn = activePane === 1 ? btnLock1 : btnLock2;
-        const isLocked = lockBtn?.getAttribute("aria-pressed") === "true";
-        if (btnSheetLock) {
-            btnSheetLock.textContent = isLocked ? "בטל נעילת פאנל" : "נעילת פאנל";
-            btnSheetLock.setAttribute("aria-pressed", String(isLocked));
+        if (mobileSheetStats && hudEl) {
+            const words = hudEl.textContent.split("|")[0]?.trim() || "0 מילים";
+            mobileSheetStats.textContent = `${words} · שמירה אוטומטית פעילה`;
         }
-        const curBidi = paneBiDi[activePane] || "auto";
-        sheetBidiBtns.forEach((b) => b.classList.toggle("active", b.dataset.sheetBidi === curBidi));
+        const stashNum = document.getElementById("stashCount")?.textContent || "0";
+        if (mobileStashCount) mobileStashCount.textContent = `${stashNum} קטעים`;
+        const audioTxt = document.getElementById("audioMenuLabel")?.textContent?.replace("סאונד:", "").trim() || "מכני";
+        if (mobileAudioLabel) mobileAudioLabel.textContent = audioTxt;
+        if (btnSheetBidiCycle) btnSheetBidiCycle.textContent = `כיוון: ${(paneBiDi[activePane] || "auto").toUpperCase()}`;
     }
 
-    document.getElementById("btnMobileStash")?.addEventListener("click", () => {
-        document.getElementById("btnStashDrawer")?.click();
-    });
     document.getElementById("btnMobileMore")?.addEventListener("click", () => {
         syncMobileSheetState();
         mobileToolsSheet?.showModal();
-    });
-    document.getElementById("btnCloseMobileSheet")?.addEventListener("click", () => {
-        mobileToolsSheet?.close();
     });
     mobileToolsSheet?.addEventListener("click", (e) => {
         if (e.target === mobileToolsSheet) mobileToolsSheet.close();
@@ -436,26 +431,48 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelectorAll("[data-sheet-action]").forEach((btn) => {
         btn.addEventListener("click", () => {
             const act = btn.dataset.sheetAction;
+            if (act === "bidi") {
+                const order = ["auto", "rtl", "ltr"];
+                const next = order[(order.indexOf(paneBiDi[activePane] || "auto") + 1) % order.length];
+                setPaneBiDi(activePane, next);
+                syncMobileSheetState();
+                return;
+            }
             mobileToolsSheet?.close();
-            if (act === "office") officeModal.showModal();
+            if (act === "open") document.getElementById("btnOpenFile")?.click();
+            else if (act === "save") document.getElementById("btnSaveDisk")?.click();
+            else if (act === "stash") document.getElementById("btnStashDrawer")?.click();
+            else if (act === "office") officeModal.showModal();
             else if (act === "audio") document.getElementById("btnAudioMenu")?.click();
             else if (act === "find") {
                 const bar = document.getElementById("findReplaceBar");
                 if (bar) { bar.hidden = false; document.getElementById("findInput")?.focus(); }
-            } else if (act === "outline") document.getElementById("btnOutline")?.click();
-            else if (act === "sprint") document.getElementById("btnOpenSprint")?.click();
+            } else if (act === "sprint") document.getElementById("btnOpenSprint")?.click();
             else if (act === "history") document.getElementById("btnHistoryTrigger")?.click();
-            else if (act === "lock") togglePaneLock(activePane);
-            else if (act === "palette") document.getElementById("btnCommandPaletteTrigger")?.click();
         });
     });
 
-    sheetBidiBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-            setPaneBiDi(activePane, btn.dataset.sheetBidi);
-            syncMobileSheetState();
-        });
-    });
+    // Horizontal swipe between Document (1) and Sources (2) on mobile
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    appLayout.addEventListener("touchstart", (e) => {
+        if (window.innerWidth > 768 || appLayout.dataset.mobileView === "split" || e.touches.length !== 1) return;
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+    }, { passive: true });
+    appLayout.addEventListener("touchend", (e) => {
+        if (window.innerWidth > 768 || appLayout.dataset.mobileView === "split" || !swipeStartX) return;
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        const dy = e.changedTouches[0].clientY - swipeStartY;
+        swipeStartX = 0;
+        if (Math.abs(dx) > 75 && Math.abs(dy) < 45 && !window.getSelection()?.toString()) {
+            const next = dx < 0 ? "1" : "2";
+            if (appLayout.dataset.mobileView !== next) {
+                applyMobileView(next);
+                setState("mobile_view", next);
+            }
+        }
+    }, { passive: true });
 
     // Swipe down to dismiss Mobile Tools Sheet
     const sheetHandle = document.getElementById("mobileSheetHandle");

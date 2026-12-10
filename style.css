@@ -1381,55 +1381,71 @@ body.sanctuary-typing .editor-wrapper:not(.active-pane) .editor-pane-header {
         left: 6px;
     }
     .top-bar {
-        padding: 6px 10px;
+        padding: 8px 12px;
         gap: 6px;
-        justify-content: space-between;
+        justify-content: center;
+        border-bottom: none;
     }
-    .top-bar-group {
-        gap: 4px;
-    }
-    .top-bar-group + .top-bar-group {
-        padding-inline-start: 0;
-        border-inline-start: none;
-    }
-    .file-badge,
-    #btnStashDrawer,
-    #btnOfficeModal {
+    .top-bar-group:not(.mode-segment) {
         display: none;
     }
-    .top-btn,
+    .mode-segment {
+        border-radius: 999px;
+        background: var(--bg-elevated);
+        padding: 3px;
+        border: 1px solid var(--border-subtle);
+    }
     .seg-btn {
-        padding: 5px 8px;
-        font-size: 0.78rem;
+        border: none;
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 0.82rem;
     }
 
     .mobile-pane-bar {
         display: flex;
-        align-items: stretch;
-        background: var(--bg-elevated);
+        align-items: center;
+        justify-content: space-between;
+        background: var(--bg-main);
         border-top: 1px solid var(--border-subtle);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding: 6px 16px max(8px, env(safe-area-inset-bottom, 8px));
         flex-shrink: 0;
     }
+    .mobile-pane-pill {
+        display: inline-flex;
+        background: var(--bg-elevated);
+        border-radius: 10px;
+        padding: 3px;
+        gap: 2px;
+    }
     .mobile-pane-btn {
-        flex: 1;
-        min-height: 46px;
+        min-height: 36px;
         background: transparent;
         border: none;
-        border-top: 2px solid transparent;
+        border-radius: 8px;
         color: var(--text-muted);
-        font-size: 0.80rem;
+        font-size: 0.82rem;
         font-weight: 500;
         cursor: pointer;
         white-space: nowrap;
-        padding: 0 4px;
-        transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+        padding: 0 12px;
+        transition: color 0.15s, background-color 0.15s;
     }
     .mobile-pane-btn[aria-pressed="true"] {
         color: var(--accent);
-        border-top-color: var(--accent);
         background: var(--accent-soft);
         font-weight: 600;
+    }
+    .mobile-more-btn {
+        width: 44px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-size: 1.15rem;
+        font-weight: 700;
+        cursor: pointer;
     }
 
     .word-ribbon {
@@ -1586,47 +1602,63 @@ body.sanctuary-typing .editor-wrapper:not(.active-pane) .editor-pane-header {
         margin: 0 auto 10px;
         touch-action: none;
     }
-    .sheet-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 12px;
-    }
-    .sheet-stats {
-        font-size: 0.82rem;
+    .sheet-meta {
+        font-size: 0.78rem;
         color: var(--text-muted);
+        text-align: center;
+        margin-bottom: 10px;
     }
-    .sheet-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
+    .sheet-list {
+        display: flex;
+        flex-direction: column;
         gap: 8px;
         margin-bottom: 12px;
     }
-    .sheet-tile {
-        min-height: 48px;
-        padding: 10px 12px;
-        border-radius: 10px;
-        background: var(--bg-pane);
-        border: 1px solid var(--border-subtle);
-        color: var(--text-primary);
-        font-size: 0.86rem;
-        font-weight: 500;
-        text-align: start;
-        cursor: pointer;
-    }
-    .sheet-tile[aria-pressed="true"] {
-        border-color: var(--accent);
-        background: var(--accent-soft);
-        color: var(--accent);
-    }
-    .sheet-bidi-row {
+    .sheet-item {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        min-height: 48px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: var(--bg-pane);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-size: 0.90rem;
+        font-weight: 500;
+        cursor: pointer;
+        width: 100%;
+    }
+    .sheet-sub {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+    }
+    .sheet-inline-actions {
+        display: flex;
+        gap: 6px;
+    }
+    .sheet-pill-btn {
+        padding: 5px 12px;
+        border-radius: 8px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-size: 0.80rem;
+        cursor: pointer;
+    }
+    .sheet-footer-links {
+        display: flex;
+        justify-content: space-around;
         padding-top: 8px;
         border-top: 1px solid var(--border-subtle);
-        font-size: 0.84rem;
+    }
+    .sheet-link-btn {
+        background: transparent;
+        border: none;
         color: var(--text-muted);
+        font-size: 0.78rem;
+        padding: 6px 10px;
+        cursor: pointer;
     }
 
     .stash-drawer,

@@ -15,7 +15,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body class="theme-cyber" data-layout="centre-rail">
     <div class="save-led" id="saveLed" title="חיווי שמירה"></div>
@@ -309,37 +309,47 @@
 
     <!-- Mobile Thumb Bar (Hidden on Desktop) -->
     <nav class="mobile-pane-bar" id="mobilePaneBar" aria-label="ניווט בנייד">
-        <button type="button" class="mobile-pane-btn" data-mobile-view="1" aria-pressed="true">מסמך</button>
-        <button type="button" class="mobile-pane-btn" data-mobile-view="2" aria-pressed="false">מקורות</button>
-        <button type="button" class="mobile-pane-btn" data-mobile-view="split" aria-pressed="false">מפוצל ↕</button>
-        <button type="button" class="mobile-pane-btn" id="btnMobileStash">המגירה</button>
-        <button type="button" class="mobile-pane-btn" id="btnMobileMore" aria-haspopup="dialog">⋯ עוד</button>
+        <div class="mobile-pane-pill">
+            <button type="button" class="mobile-pane-btn" data-mobile-view="1" aria-pressed="true">מסמך</button>
+            <button type="button" class="mobile-pane-btn" data-mobile-view="2" aria-pressed="false">מקורות</button>
+            <button type="button" class="mobile-pane-btn" data-mobile-view="split" aria-pressed="false" title="פיצול מסך">↕</button>
+        </div>
+        <button type="button" class="mobile-more-btn" id="btnMobileMore" aria-haspopup="dialog" aria-label="תפריט כלים">⋯</button>
     </nav>
 
     <!-- Mobile Slide-Up Tools Sheet -->
     <dialog id="mobileToolsSheet" class="mobile-sheet" closedby="any" aria-label="כלים ואפשרויות">
         <div class="sheet-handle" id="mobileSheetHandle" aria-hidden="true"></div>
-        <div class="sheet-header">
-            <span class="sheet-stats" id="mobileSheetStats">0 מילים | 0 תווים</span>
-            <button type="button" class="btn-close-modal" id="btnCloseMobileSheet" aria-label="סגור">✕</button>
-        </div>
-        <div class="sheet-grid">
-            <button type="button" class="sheet-tile" data-sheet-action="office">עיצוב וסביבה</button>
-            <button type="button" class="sheet-tile" data-sheet-action="audio">סאונד ואווירה</button>
-            <button type="button" class="sheet-tile" data-sheet-action="find">חיפוש והחלפה</button>
-            <button type="button" class="sheet-tile" data-sheet-action="outline">תוכן עניינים</button>
-            <button type="button" class="sheet-tile" data-sheet-action="sprint">יעד וספרינט</button>
-            <button type="button" class="sheet-tile" data-sheet-action="history">היסטוריה ו-Diff</button>
-            <button type="button" class="sheet-tile" data-sheet-action="lock" id="btnSheetLock">נעילת פאנל</button>
-            <button type="button" class="sheet-tile" data-sheet-action="palette">לוח פקודות</button>
-        </div>
-        <div class="sheet-bidi-row">
-            <span>כיוון פאנל פעיל:</span>
-            <div class="bidi-switch" role="group" aria-label="כיוון טקסט בנייד">
-                <button type="button" class="bidi-btn sheet-bidi-btn" data-sheet-bidi="auto">Auto</button>
-                <button type="button" class="bidi-btn sheet-bidi-btn" data-sheet-bidi="rtl">RTL</button>
-                <button type="button" class="bidi-btn sheet-bidi-btn" data-sheet-bidi="ltr">LTR</button>
+        <div class="sheet-meta" id="mobileSheetStats">0 מילים · שמירה אוטומטית פעילה</div>
+        <div class="sheet-list">
+            <div class="sheet-item sheet-item-split">
+                <span>קובץ</span>
+                <div class="sheet-inline-actions">
+                    <button type="button" class="sheet-pill-btn" data-sheet-action="open">פתיחה</button>
+                    <button type="button" class="sheet-pill-btn" data-sheet-action="save">שמירה</button>
+                </div>
             </div>
+            <button type="button" class="sheet-item" data-sheet-action="stash">
+                <span>המגירה</span>
+                <span class="sheet-sub" id="mobileStashCount">0 קטעים</span>
+            </button>
+            <button type="button" class="sheet-item" data-sheet-action="find">
+                <span>חיפוש והחלפה</span>
+                <span class="sheet-sub">במסמך</span>
+            </button>
+            <button type="button" class="sheet-item" data-sheet-action="audio">
+                <span>סאונד ואווירה</span>
+                <span class="sheet-sub" id="mobileAudioLabel">מכני</span>
+            </button>
+            <button type="button" class="sheet-item" data-sheet-action="office">
+                <span>עיצוב והגדרות מתקדמות</span>
+                <span class="sheet-sub">ערכה, גופן, RTL</span>
+            </button>
+        </div>
+        <div class="sheet-footer-links">
+            <button type="button" class="sheet-link-btn" data-sheet-action="history">היסטוריה</button>
+            <button type="button" class="sheet-link-btn" data-sheet-action="sprint">ספרינט</button>
+            <button type="button" class="sheet-link-btn" data-sheet-action="bidi" id="btnSheetBidiCycle">כיוון: Auto</button>
         </div>
     </dialog>
 
@@ -506,6 +516,6 @@
         </div>
     </dialog>
 
-    <script type="module" src="js/main.js?v=7"></script>
+    <script type="module" src="js/main.js?v=8"></script>
 </body>
 </html>
