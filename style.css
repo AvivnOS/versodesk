@@ -1304,6 +1304,9 @@ body.sanctuary-typing .editor-wrapper:not(.active-pane) .editor-pane-header {
 }
 
 @media (pointer: coarse) {
+    body {
+        height: var(--app-height, 100dvh);
+    }
     .top-btn,
     .seg-btn,
     .mobile-pane-btn,
@@ -1316,6 +1319,42 @@ body.sanctuary-typing .editor-wrapper:not(.active-pane) .editor-pane-header {
     .rib-btn {
         min-block-size: 38px;
         min-inline-size: 38px;
+    }
+    .pane-splitter {
+        touch-action: none;
+        width: 10px;
+        position: relative;
+    }
+    .pane-splitter::after {
+        content: "";
+        position: absolute;
+        inset: 0 -8px;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .editor-wrapper {
+        min-width: 0;
+    }
+    .editor-scroll-area,
+    body[data-layout="book-codex"] .editor-scroll-area {
+        padding: 20px 16px 64px;
+    }
+    .file-badge {
+        max-width: 110px;
+    }
+    .stash-drawer,
+    .folder-drawer,
+    .outline-drawer {
+        max-width: min(380px, 88vw);
+    }
+    .word-ribbon {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .word-ribbon > * {
+        flex-shrink: 0;
     }
 }
 

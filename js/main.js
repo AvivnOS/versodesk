@@ -366,7 +366,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // iOS Safari visualViewport height sync (handles virtual keyboard resize)
     if (window.visualViewport) {
         const syncViewportHeight = () => {
-            if (window.innerWidth <= 768) {
+            if (window.innerWidth <= 768 || window.matchMedia("(pointer: coarse)").matches) {
                 document.documentElement.style.setProperty("--app-height", window.visualViewport.height + "px");
             } else {
                 document.documentElement.style.removeProperty("--app-height");

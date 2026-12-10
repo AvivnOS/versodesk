@@ -1,4 +1,4 @@
-const CACHE_NAME = "writing-terminal-v3";
+const CACHE_NAME = "writing-terminal-v4";
 const ASSETS = [
     "./",
     "./index.html",
