@@ -384,7 +384,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         mobilePaneBtns.forEach((btn) => {
             btn.setAttribute("aria-pressed", String(btn.dataset.mobileView === v));
         });
-        if (v === "1" || v === "2") setActivePane(Number(v));
+        if (v === "1" || v === "2") {
+            const pane = Number(v);
+            activePane = pane;
+            wrapper1.classList.toggle("active-pane", pane === 1);
+            wrapper2.classList.toggle("active-pane", pane === 2);
+            activeFileName.textContent = fileNames[pane] || `עורך ${pane} (ללא קובץ)`;
+        }
     }
     applyMobileView(await getState("mobile_view", "1"));
     mobilePaneBtns.forEach((btn) => {

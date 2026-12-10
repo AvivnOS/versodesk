@@ -1394,8 +1394,8 @@ body.sanctuary-typing .editor-wrapper:not(.active-pane) .editor-pane-header {
     }
     .top-btn,
     .seg-btn {
-        padding: 6px 10px;
-        font-size: 0.82rem;
+        padding: 5px 8px;
+        font-size: 0.78rem;
     }
 
     .mobile-pane-bar {
@@ -1561,10 +1561,15 @@ body.sanctuary-typing .editor-wrapper:not(.active-pane) .editor-pane-header {
     }
 
     .bottom-status-bar {
-        padding: 4px 10px max(4px, env(safe-area-inset-bottom, 0px));
-        gap: 6px;
+        padding: 4px 8px max(4px, env(safe-area-inset-bottom, 0px));
+        gap: 4px;
+        justify-content: space-between;
         overflow-x: auto;
         scrollbar-width: none;
+    }
+    .bottom-status-bar .status-btn {
+        padding: 4px 6px;
+        font-size: 0.74rem;
     }
     .status-left,
     .status-center,
@@ -1575,6 +1580,7 @@ body.sanctuary-typing .editor-wrapper:not(.active-pane) .editor-pane-header {
         white-space: nowrap;
     }
     .bottom-status-bar kbd,
+    .bottom-status-bar .timer-indicator,
     #statusSessionGain,
     #statusReadingTime,
     .status-separator {
