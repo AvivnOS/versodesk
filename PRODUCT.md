@@ -19,5 +19,5 @@ A side-by-side dual-pane workspace (Reference/Source alongside Live Writing) ins
 
 ## Constraints & Preserved Truth
 - Zero npm/bundler/framework build step; must run directly from static files via `run.bat` / `run.ps1` / `server.py`.
-- All 6 theme hooks (`cyber`/default, `tokyo`, `warm`, `oled`, `ivory`, `nordic`), IndexedDB state keys, File System Access API handlers, and existing keyboard shortcuts/DOM IDs must remain functional.
+- All 7 theme hooks (`cyber`/default, `tokyo`, `warm`, `oled`, `ivory`, `nordic`, `sanctuary`), IndexedDB state keys, File System Access API handlers, and existing keyboard shortcuts/DOM IDs must remain functional.
 - All user-facing UI text in clean natural Hebrew; code/comments/identifiers in English.

@@ -1,20 +1,27 @@
-const CACHE_NAME = "writing-terminal-v9";
+const CACHE_NAME = "versodesk-v10";
 const ASSETS = [
     "./",
     "./index.html",
-    "./style.css?v=9",
+    "./style.css?v=10",
     "./manifest.webmanifest",
     "./assets/icon.svg",
     "./assets/icon-180.png",
     "./assets/icon-192.png",
     "./assets/icon-512.png",
     "./assets/icon-maskable-512.png",
-    "./js/main.js?v=9",
+    "./js/main.js?v=10",
     "./js/audio.js",
     "./js/storage.js",
     "./js/markdown.js",
     "./js/workspace.js",
-    "./js/tools.js"
+    "./js/quick-switcher.js",
+    "./js/tools.js",
+    "./js/office-prefs.js",
+    "./js/layout-mobile.js",
+    "./js/word-mode.js",
+    "./js/slash-menu.js",
+    "./js/files-io.js",
+    "./js/panels.js"
 ];
 
 self.addEventListener("install", (event) => {
