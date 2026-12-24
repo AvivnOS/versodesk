@@ -1,4 +1,6 @@
 export function initSlashMenu({ slashMenu, slashMenuList, getActivePane, getPaneElements, persistPane }) {
+    const EXACT_COMMANDS = new Set(["h1", "h2", "h3", "quote", "bullet", "todo", "divider", "timestamp"]);
+
     function getCaretCoords(textarea) {
         const rect = textarea.getBoundingClientRect();
         const mirror = document.createElement("div");
@@ -19,10 +21,35 @@ export function initSlashMenu({ slashMenu, slashMenuList, getActivePane, getPane
     let slashTriggerPos = -1;
     let slashSelectedIdx = 0;
 
+    function getAllItems() {
+        return [...slashMenuList.querySelectorAll(".slash-item")];
+    }
+
+    function getVisibleItems() {
+        return getAllItems().filter((el) => !el.hidden);
+    }
+
+    function applyFilter(rawQuery) {
+        const q = (rawQuery || "").trim().toLowerCase();
+        const all = getAllItems();
+        let visibleCount = 0;
+        for (const el of all) {
+            const action = (el.dataset.action || "").toLowerCase();
+            const title = (el.querySelector(".slash-title")?.textContent || "").toLowerCase();
+            const match = !q || action.includes(q) || title.includes(q);
+            el.hidden = !match;
+            if (match) visibleCount++;
+        }
+        slashSelectedIdx = 0;
+        renderSlashSelection();
+        return visibleCount;
+    }
+
     function openSlashMenu(textarea, triggerPos) {
         slashActive = true;
         slashTriggerPos = triggerPos;
         slashSelectedIdx = 0;
+        applyFilter("");
         const coords = getCaretCoords(textarea);
         slashMenu.style.top = `${coords.top}px`;
         slashMenu.style.left = `${coords.left}px`;
@@ -32,14 +59,19 @@ export function initSlashMenu({ slashMenu, slashMenuList, getActivePane, getPane
 
     function closeSlashMenu() {
         slashActive = false;
+        slashTriggerPos = -1;
         slashMenu.hidden = true;
+        for (const el of getAllItems()) el.hidden = false;
     }
 
     function renderSlashSelection() {
-        const items = slashMenuList.querySelectorAll(".slash-item");
+        const items = getVisibleItems();
+        if (slashSelectedIdx >= items.length) slashSelectedIdx = 0;
+        for (const el of getAllItems()) el.classList.remove("active");
         items.forEach((el, i) => {
-            el.classList.toggle("active", i === slashSelectedIdx);
-            if (i === slashSelectedIdx) el.scrollIntoView({ block: "nearest" });
+            const active = i === slashSelectedIdx;
+            el.classList.toggle("active", active);
+            if (active) el.scrollIntoView({ block: "nearest" });
         });
     }
 
@@ -70,7 +102,8 @@ export function initSlashMenu({ slashMenu, slashMenuList, getActivePane, getPane
 
     function handleBoxKeydown(e) {
         if (!slashActive) return false;
-        const items = slashMenuList.querySelectorAll(".slash-item");
+        const items = getVisibleItems();
+        if (items.length === 0) return false;
         if (e.key === "ArrowDown") {
             e.preventDefault();
             slashSelectedIdx = (slashSelectedIdx + 1) % items.length;
@@ -99,9 +132,25 @@ export function initSlashMenu({ slashMenu, slashMenuList, getActivePane, getPane
         const pos = box.selectionStart;
         if (e.data === "/" && (pos === 1 || box.value[pos - 2] === "\n")) {
             openSlashMenu(box, pos - 1);
-        } else if (slashActive && (pos <= slashTriggerPos || box.value[slashTriggerPos] !== "/")) {
-            closeSlashMenu();
+            return;
         }
+        if (!slashActive) return;
+        if (pos <= slashTriggerPos || box.value[slashTriggerPos] !== "/") {
+            closeSlashMenu();
+            return;
+        }
+        const query = box.value.slice(slashTriggerPos + 1, pos);
+        if (/\s/.test(query)) {
+            closeSlashMenu();
+            return;
+        }
+        const q = query.toLowerCase();
+        if (EXACT_COMMANDS.has(q)) {
+            applySlashAction(q);
+            return;
+        }
+        const visibleCount = applyFilter(q);
+        if (visibleCount === 0) closeSlashMenu();
     }
 
     return {
