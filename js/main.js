@@ -296,12 +296,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         box.addEventListener("click", () => { if (slashMenuApi.isSlashActive()) slashMenuApi.closeSlashMenu(); });
 
         rich.addEventListener("keydown", (e) => {
+            if (slashMenuApi.handleBoxKeydown(e)) return;
             if (!e.ctrlKey && !e.metaKey && !e.altKey) sound.playKey(e.key);
         });
         rich.addEventListener("paste", (e) => wordModeApi.handleRichPaste(pane, e));
-        rich.addEventListener("input", () => { persistPane(pane); updateActiveBlockHighlight(rich); });
+        rich.addEventListener("input", (e) => { persistPane(pane); slashMenuApi.handleRichInput(rich, e); updateActiveBlockHighlight(rich); });
         rich.addEventListener("keyup", () => updateActiveBlockHighlight(rich));
-        rich.addEventListener("click", () => updateActiveBlockHighlight(rich));
+        rich.addEventListener("click", () => { if (slashMenuApi.isSlashActive()) slashMenuApi.closeSlashMenu(); updateActiveBlockHighlight(rich); });
     }
 
     // Audio & Ambient Popover Menu

@@ -17,23 +17,35 @@ export function initSlashMenu({ slashMenu, slashMenuList, getActivePane, getPane
         return { top: Math.min(top, window.innerHeight - 260), left };
     }
 
+    function getRichCaretCoords(richEl) {
+        const sel = window.getSelection();
+        const fallback = richEl.getBoundingClientRect();
+        if (!sel || sel.rangeCount === 0) {
+            return { top: Math.min(fallback.top + 32, window.innerHeight - 260), left: Math.max(16, fallback.left + 16) };
+        }
+        const rect = sel.getRangeAt(0).getBoundingClientRect();
+        const baseTop = rect.height ? rect.bottom : fallback.top + 28;
+        const baseLeft = rect.width || rect.left ? rect.left : fallback.left + 16;
+        return {
+            top: Math.min(baseTop + 6, window.innerHeight - 260),
+            left: Math.min(Math.max(baseLeft, 16), Math.max(16, window.innerWidth - 270))
+        };
+    }
+
     let slashActive = false;
+    let slashTarget = "textarea"; // "textarea" | "rich"
     let slashTriggerPos = -1;
+    let slashRichNode = null;
+    let slashRichOffset = -1;
     let slashSelectedIdx = 0;
 
-    function getAllItems() {
-        return [...slashMenuList.querySelectorAll(".slash-item")];
-    }
-
-    function getVisibleItems() {
-        return getAllItems().filter((el) => !el.hidden);
-    }
+    const getAllItems = () => [...slashMenuList.querySelectorAll(".slash-item")];
+    const getVisibleItems = () => getAllItems().filter((el) => !el.hidden);
 
     function applyFilter(rawQuery) {
         const q = (rawQuery || "").trim().toLowerCase();
-        const all = getAllItems();
         let visibleCount = 0;
-        for (const el of all) {
+        for (const el of getAllItems()) {
             const action = (el.dataset.action || "").toLowerCase();
             const title = (el.querySelector(".slash-title")?.textContent || "").toLowerCase();
             const match = !q || action.includes(q) || title.includes(q);
@@ -45,21 +57,37 @@ export function initSlashMenu({ slashMenu, slashMenuList, getActivePane, getPane
         return visibleCount;
     }
 
-    function openSlashMenu(textarea, triggerPos) {
+    function positionAndShow(coords) {
         slashActive = true;
-        slashTriggerPos = triggerPos;
         slashSelectedIdx = 0;
         applyFilter("");
-        const coords = getCaretCoords(textarea);
         slashMenu.style.top = `${coords.top}px`;
         slashMenu.style.left = `${coords.left}px`;
         slashMenu.hidden = false;
         renderSlashSelection();
     }
 
+    function openSlashMenu(textarea, triggerPos) {
+        slashTarget = "textarea";
+        slashTriggerPos = triggerPos;
+        slashRichNode = null;
+        slashRichOffset = -1;
+        positionAndShow(getCaretCoords(textarea));
+    }
+
+    function openRichSlashMenu(richEl, textNode, offset) {
+        slashTarget = "rich";
+        slashRichNode = textNode;
+        slashRichOffset = offset;
+        slashTriggerPos = -1;
+        positionAndShow(getRichCaretCoords(richEl));
+    }
+
     function closeSlashMenu() {
         slashActive = false;
         slashTriggerPos = -1;
+        slashRichNode = null;
+        slashRichOffset = -1;
         slashMenu.hidden = true;
         for (const el of getAllItems()) el.hidden = false;
     }
@@ -75,7 +103,76 @@ export function initSlashMenu({ slashMenu, slashMenuList, getActivePane, getPane
         });
     }
 
+    function timestampText() {
+        return `[${new Date().toLocaleDateString("he-IL")} ${new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" })}] `;
+    }
+
+    function applyRichSlashAction(action) {
+        const activePane = getActivePane();
+        const { rich } = getPaneElements(activePane);
+        const sel = window.getSelection();
+        rich.focus();
+
+        // Remove the typed /query from the tracked text node
+        if (slashRichNode && rich.contains(slashRichNode)) {
+            const curOffset = (sel && sel.anchorNode === slashRichNode)
+                ? sel.anchorOffset
+                : slashRichNode.textContent.length;
+            const end = Math.max(slashRichOffset, curOffset);
+            const r = document.createRange();
+            r.setStart(slashRichNode, Math.max(0, slashRichOffset));
+            r.setEnd(slashRichNode, Math.min(end, slashRichNode.textContent.length));
+            r.deleteContents();
+            sel.removeAllRanges();
+            sel.addRange(r);
+        }
+
+        const blockTags = { h1: "h1", h2: "h2", h3: "h3", quote: "blockquote" };
+        if (blockTags[action]) {
+            const tag = blockTags[action];
+            const node = sel?.anchorNode;
+            const el = node?.nodeType === 1 ? node : node?.parentElement;
+            const curBlock = el?.closest(".rich-editor > *");
+            if (curBlock && curBlock !== rich) {
+                const next = document.createElement(tag);
+                next.setAttribute("dir", curBlock.getAttribute("dir") || rich.getAttribute("dir") || "auto");
+                while (curBlock.firstChild) next.appendChild(curBlock.firstChild);
+                if (!next.firstChild) next.appendChild(document.createElement("br"));
+                curBlock.replaceWith(next);
+                const r = document.createRange();
+                r.selectNodeContents(next);
+                r.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(r);
+            } else {
+                const next = document.createElement(tag);
+                next.setAttribute("dir", rich.getAttribute("dir") || "auto");
+                next.appendChild(document.createElement("br"));
+                rich.appendChild(next);
+                const r = document.createRange();
+                r.setStart(next, 0);
+                r.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(r);
+            }
+        } else if (action === "bullet") {
+            document.execCommand("insertUnorderedList", false, null);
+        } else if (action === "todo") {
+            document.execCommand("insertText", false, "☐ ");
+        } else if (action === "divider") {
+            document.execCommand("insertHorizontalRule", false, null);
+        } else if (action === "timestamp") {
+            document.execCommand("insertText", false, timestampText());
+        }
+        persistPane(activePane);
+        closeSlashMenu();
+    }
+
     function applySlashAction(action) {
+        if (slashTarget === "rich") {
+            applyRichSlashAction(action);
+            return;
+        }
         const activePane = getActivePane();
         const { box } = getPaneElements(activePane);
         const snippets = {
@@ -86,15 +183,17 @@ export function initSlashMenu({ slashMenu, slashMenuList, getActivePane, getPane
             bullet: "- ",
             todo: "- [ ] ",
             divider: "\n---\n\n",
-            timestamp: `[${new Date().toLocaleDateString("he-IL")} ${new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" })}] `
+            timestamp: timestampText()
         };
-        const snippet = snippets[action] || "";
         box.focus();
-        box.setRangeText(snippet, slashTriggerPos, box.selectionStart, "end");
+        box.setRangeText(snippets[action] || "", slashTriggerPos, box.selectionStart, "end");
         persistPane(activePane);
         closeSlashMenu();
     }
 
+    slashMenuList.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".slash-item")) e.preventDefault();
+    });
     slashMenuList.addEventListener("click", (e) => {
         const item = e.target.closest(".slash-item");
         if (item) applySlashAction(item.dataset.action);
@@ -134,7 +233,7 @@ export function initSlashMenu({ slashMenu, slashMenuList, getActivePane, getPane
             openSlashMenu(box, pos - 1);
             return;
         }
-        if (!slashActive) return;
+        if (!slashActive || slashTarget !== "textarea") return;
         if (pos <= slashTriggerPos || box.value[slashTriggerPos] !== "/") {
             closeSlashMenu();
             return;
@@ -149,14 +248,45 @@ export function initSlashMenu({ slashMenu, slashMenuList, getActivePane, getPane
             applySlashAction(q);
             return;
         }
-        const visibleCount = applyFilter(q);
-        if (visibleCount === 0) closeSlashMenu();
+        if (applyFilter(q) === 0) closeSlashMenu();
+    }
+
+    function handleRichInput(richEl, e) {
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || !richEl.contains(sel.anchorNode)) return;
+        const node = sel.anchorNode;
+        const offset = sel.anchorOffset;
+        if (node.nodeType !== 3) {
+            if (slashActive && slashTarget === "rich") closeSlashMenu();
+            return;
+        }
+        if (e.data === "/" && offset === 1 && (!node.previousSibling || node.previousSibling.tagName === "BR")) {
+            openRichSlashMenu(richEl, node, 0);
+            return;
+        }
+        if (!slashActive || slashTarget !== "rich") return;
+        if (node !== slashRichNode || offset <= slashRichOffset || node.textContent[slashRichOffset] !== "/") {
+            closeSlashMenu();
+            return;
+        }
+        const query = node.textContent.slice(slashRichOffset + 1, offset);
+        if (/\s/.test(query)) {
+            closeSlashMenu();
+            return;
+        }
+        const q = query.toLowerCase();
+        if (EXACT_COMMANDS.has(q)) {
+            applyRichSlashAction(q);
+            return;
+        }
+        if (applyFilter(q) === 0) closeSlashMenu();
     }
 
     return {
         isSlashActive: () => slashActive,
         closeSlashMenu,
         handleBoxKeydown,
-        handleBoxInput
+        handleBoxInput,
+        handleRichInput
     };
 }

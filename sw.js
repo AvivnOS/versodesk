@@ -1,15 +1,15 @@
-const CACHE_NAME = "versodesk-v11";
+const CACHE_NAME = "versodesk-v12";
 const ASSETS = [
     "./",
     "./index.html",
-    "./style.css?v=11",
+    "./style.css?v=12",
     "./manifest.webmanifest",
     "./assets/icon.svg",
     "./assets/icon-180.png",
     "./assets/icon-192.png",
     "./assets/icon-512.png",
     "./assets/icon-maskable-512.png",
-    "./js/main.js?v=11",
+    "./js/main.js?v=12",
     "./js/audio.js",
     "./js/storage.js",
     "./js/markdown.js",
